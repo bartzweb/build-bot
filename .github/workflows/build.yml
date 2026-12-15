@@ -5,11 +5,13 @@ on:
     inputs:
       zip_url:
         description: "URL download ZIP project Flutter"
-        required: true
+        required: false
+        default: ""
 
       tag:
         description: "Tag build"
         required: true
+        default: "latest"
 
       build_type:
         description: "debug / release"
@@ -50,12 +52,25 @@ jobs:
       - name: Download ZIP project
         run: |
           echo "=== Downloading ZIP ==="
-          echo "URL: ${{ github.event.inputs.zip_url }}"
+          ZIP_URL="${{ github.event.inputs.zip_url }}"
+          REL_URL="${{ github.event.inputs.release_url }}"
+
+          if [ -z "$ZIP_URL" ] && [ -n "$REL_URL" ]; then
+            echo "zip_url kosong, mencoba pakai release_url..."
+            ZIP_URL="$REL_URL"
+          fi
+
+          if [ -z "$ZIP_URL" ]; then
+            echo "❌ ERROR: zip_url dan release_url kosong! Bot tidak mengirim URL file."
+            exit 1
+          fi
+
+          echo "URL: $ZIP_URL"
 
           curl -L \
             -H "Authorization: Bearer ${{ secrets.GH_TOKEN }}" \
             -H "Accept: application/octet-stream" \
-            "${{ github.event.inputs.zip_url }}" \
+            "$ZIP_URL" \
             -o project.zip \
             -w "\n=== HTTP Status: %{http_code} ===\n=== Final URL: %{url_effective} ===\n"
 
