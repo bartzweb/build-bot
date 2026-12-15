@@ -7,25 +7,21 @@ on:
         description: "URL direct download ZIP project Flutter"
         required: true
         type: string
-
       tag:
         description: "Tag build"
         required: true
         default: "latest"
         type: string
-
       build_type:
         description: "debug / release"
         required: true
         default: "release"
         type: string
-
       only_analyze:
         description: "Hanya jalankan analyze (true/false)"
         required: false
         default: "false"
         type: string
-
       release_url:
         description: "URL release GitHub (opsional, tidak dipakai)"
         required: false
@@ -53,7 +49,6 @@ jobs:
             echo "❌ ERROR: zip_url kosong! Bot tidak mengirim URL ZIP."
             exit 1
           fi
-
           echo "URL: $ZIP_URL"
 
           curl -L \
@@ -75,7 +70,6 @@ jobs:
             cat project.zip | head -50
             exit 1
           fi
-
           echo "✅ ZIP valid"
 
       - name: Extract ZIP
@@ -145,7 +139,6 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           echo "Mode: ${{ github.event.inputs.build_type }}"
-
           if [ -f "pubspec.yaml" ]; then
             flutter build apk --${{ github.event.inputs.build_type }}
           else
